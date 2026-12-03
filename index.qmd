@@ -37,7 +37,7 @@ library(ggplot2)
 # Importar base de datos NEON
 
 datos_plant_cover <- read_csv(
-  "../data/plant_cover.csv",
+  "data/plant_cover.csv",
   show_col_types = FALSE
 )
 
