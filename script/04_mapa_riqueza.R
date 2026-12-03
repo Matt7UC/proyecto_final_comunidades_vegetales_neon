@@ -176,3 +176,115 @@ ggsave(
   dpi = 300,
   bg = "white"
 )
+
+
+# ------------------------------------------------------------
+# 8. MAPA INTERACTIVO (LEAFLET)
+# ------------------------------------------------------------
+
+#Verificar que el paquete leaflet esté instalado
+if (!requireNamespace("leaflet", quietly = TRUE)) {
+  stop("Instala leaflet: install.packages('leaflet')")
+}
+
+#Preparar datos para el mapa interactivo
+
+riqueza_neon_mapa <- riqueza_neon %>%
+  mutate(
+    # Tamaño de puntos según unidades muestreadas
+    radio_mapa = 5 + 9 * sqrt(n_unidades / max(n_unidades)),
+    
+    # Información que aparecerá al seleccionar cada sitio
+    info_mapa = paste0(
+      "<strong>Sitio NEON:</strong> ",
+      htmltools::htmlEscape(sitio_neon),
+      
+      "<br><strong>Riqueza mediana:</strong> ",
+      round(riqueza_mediana, 1),
+      " especies",
+      
+      "<br><strong>Unidades-fecha:</strong> ",
+      n_unidades,
+      
+      "<br><strong>Latitud:</strong> ",
+      round(lat, 4),
+      
+      "<br><strong>Longitud:</strong> ",
+      round(lon, 4)
+    )
+  )
+
+#Crear escala de colores
+#Paleta Plasma, igual al mapa estático original
+
+pal_riqueza <- leaflet::colorNumeric(
+  palette = viridisLite::plasma(256),
+  domain = riqueza_neon_mapa$riqueza_mediana
+)
+
+#Construir mapa interactivo
+
+mapa_riqueza_interactivo <- leaflet::leaflet(
+  data = riqueza_neon_mapa,
+  height = 600
+) %>%
+  
+  # Mapa base de calles
+  leaflet::addTiles(
+    group = "Calles"
+  ) %>%
+  
+  # Mapa base satelital
+  leaflet::addProviderTiles(
+    "Esri.WorldImagery",
+    group = "Satelite"
+  ) %>%
+  
+  # Agregar sitios NEON
+  leaflet::addCircleMarkers(
+    lng = ~lon,
+    lat = ~lat,
+    radius = ~radio_mapa,
+    color = "white",
+    weight = 1.5,
+    fillColor = ~pal_riqueza(riqueza_mediana),
+    fillOpacity = 0.9,
+    label = ~paste0("Sitio ", sitio_neon),
+    popup = ~info_mapa,
+    group = "Sitios NEON"
+  ) %>%
+  
+  # Leyenda de riqueza
+  leaflet::addLegend(
+    position = "bottomright",
+    pal = pal_riqueza,
+    values = ~riqueza_mediana,
+    title = "Riqueza mediana (especies)",
+    opacity = 0.9
+  ) %>%
+  
+  # Seleccionar tipo de mapa
+  leaflet::addLayersControl(
+    baseGroups = c("Calles", "Satelite"),
+    overlayGroups = "Sitios NEON",
+    options = leaflet::layersControlOptions(
+      collapsed = TRUE
+    )
+  ) %>%
+  
+  # Barra de escala
+  leaflet::addScaleBar(
+    position = "bottomleft"
+  ) %>%
+  
+  # Ajustar mapa a la distribución de los sitios
+  leaflet::fitBounds(
+    lng1 = min(riqueza_neon_mapa$lon),
+    lat1 = min(riqueza_neon_mapa$lat),
+    lng2 = max(riqueza_neon_mapa$lon),
+    lat2 = max(riqueza_neon_mapa$lat)
+  )
+
+#Mostrar mapa interactivo en RStudio
+
+print(mapa_riqueza_interactivo)
