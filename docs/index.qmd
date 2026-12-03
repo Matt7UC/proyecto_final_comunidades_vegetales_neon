@@ -1,8 +1,7 @@
 ---
 title: "Exploración de la riqueza y distribución espacial de comunidades vegetales"
 subtitle: "Análisis exploratorio con datos NEON"
-author: "Rojas M. / Matt7UC"
-date: "2026-11-16"
+author: "Rojas M. / Matt7UC / mrojau@uc.cl"
 format:
   html:
     toc: true

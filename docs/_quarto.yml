@@ -1,0 +1,18 @@
+project:
+  type: website
+  output-dir: docs
+
+website:
+  title: "Proyecto Final. Visualización y Analisis de Datos Medioambientales"
+  navbar:
+    left:
+      - href: index.qmd
+
+format:
+  html:
+    theme: cosmo
+    css: styles.css
+    toc: true
+
+
+
