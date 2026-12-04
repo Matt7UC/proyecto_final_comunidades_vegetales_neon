@@ -88,10 +88,121 @@ A continuación, se presentan las principales variables consideradas para el an�
 | `uid`          | Texto    | Identificador único de cada registro               | `a3c11564-d4a2...`         |
 
 ---
+## 5. Organización completa del repositorio
 
-## 5. Fuente de datos
+La siguiente estructura presenta los archivos
+y carpetas que componen el proyecto.
 
-### 5.1. Procedencia
+```text
+proyecto_final_comunidades_vegetales_neon/
+├── data/
+│   ├── plant_cover.csv
+│   └── README.md
+├── docs/
+│   ├── figuras/
+│   │   ├── 08_cobertura_por_especie.png
+│   │   └── 09_patrones_latitud_riqueza.png
+│   ├── script/
+│   │   └── 07_exploracion_quarto_neon.html
+│   ├── site_libs/
+│   │   ├── bootstrap/
+│   │   │   ├── bootstrap-icons.css
+│   │   │   ├── bootstrap-icons.woff
+│   │   │   ├── bootstrap.min.css
+│   │   │   └── bootstrap.min.js
+│   │   ├── clipboard/
+│   │   │   └── clipboard.min.js
+│   │   ├── htmlwidgets-1.6.4/
+│   │   │   └── htmlwidgets.js
+│   │   ├── jquery-3.6.0/
+│   │   │   ├── jquery-3.6.0.js
+│   │   │   ├── jquery-3.6.0.min.js
+│   │   │   └── jquery-3.6.0.min.map
+│   │   ├── leaflet-1.3.1/
+│   │   │   ├── images/
+│   │   │   │   ├── layers-2x.png
+│   │   │   │   ├── layers.png
+│   │   │   │   ├── marker-icon-2x.png
+│   │   │   │   ├── marker-icon.png
+│   │   │   │   └── marker-shadow.png
+│   │   │   ├── leaflet.css
+│   │   │   └── leaflet.js
+│   │   ├── leaflet-binding-2.2.3/
+│   │   │   └── leaflet.js
+│   │   ├── leaflet-providers-3.0.0/
+│   │   │   └── leaflet-providers.js
+│   │   ├── leaflet-providers-plugin-2.2.3/
+│   │   │   └── leaflet-providers-plugin.js
+│   │   ├── leafletfix-1.0.0/
+│   │   │   └── leafletfix.css
+│   │   ├── proj4-2.6.2/
+│   │   │   └── proj4.min.js
+│   │   ├── Proj4Leaflet-1.0.1/
+│   │   │   └── proj4leaflet.js
+│   │   ├── quarto-html/
+│   │   │   ├── anchor.min.js
+│   │   │   ├── popper.min.js
+│   │   │   ├── quarto-syntax-highlighting.css
+│   │   │   ├── quarto.js
+│   │   │   ├── tippy.css
+│   │   │   └── tippy.umd.min.js
+│   │   ├── quarto-nav/
+│   │   │   ├── headroom.min.js
+│   │   │   └── quarto-nav.js
+│   │   ├── quarto-search/
+│   │   │   ├── autocomplete.umd.js
+│   │   │   ├── fuse.min.js
+│   │   │   └── quarto-search.js
+│   │   └── rstudio_leaflet-1.3.1/
+│   │       ├── images/
+│   │       │   └── 1px.png
+│   │       └── rstudio_leaflet.css
+│   ├── index.html
+│   └── search.json
+├── figuras/
+│   ├── 01_frecuencia_relativa_especies.png
+│   ├── 02_mapa_riqueza_neon.png
+│   ├── 05_modelos_riqueza_latitud.png
+│   ├── 08_cobertura_por_especie.png
+│   ├── 09_patrones_latitud_riqueza.png
+│   └── README.md
+├── resultados/
+│   ├── 08_resumen_cobertura_especies.csv
+│   ├── 08_validacion_cobertura.csv
+│   ├── 09_resumen_asociacion_latitud.csv
+│   ├── 09_riqueza_latitud_sitios.csv
+│   ├── frecuencia_especies.csv
+│   ├── modelos_riqueza_latitud.csv
+│   ├── README.md
+│   └── riqueza_sitios.csv
+├── script/
+│   ├── 01_importar_datos.R
+│   ├── 02_analisis_exploratorio.R
+│   ├── 03_visualizacion_especies.R
+│   ├── 04_mapa_riqueza.R
+│   ├── 05_modelos_agrupados.R
+│   ├── 06_diccionario_validacion.R
+│   ├── 07_exploracion_quarto_neon.qmd
+│   ├── 08_cobertura_por_especie.R
+│   ├── 09_patrones_espaciales_riqueza.R
+│   └── README.md
+├── .gitignore
+├── .RData
+├── .Rhistory
+├── _quarto.yml
+├── index.qmd
+├── proyecto_final_comunidades_vegetales_neon.Rproj
+├── README.md
+└── styles.css
+```
+---
+## 6. Resultados del Proyecto
+https://matt7uc.github.io/proyecto_final_comunidades_vegetales_neon/
+
+---
+## 7. Fuente de datos
+
+### 7.1. Procedencia
 
 Los datos utilizados en este proyecto fueron obtenidos del **National Ecological Observatory Network (NEON)**.
 
@@ -107,7 +218,7 @@ La información se encuentra disponible públicamente y puede utilizarse para in
 
 ---
 
-## 6. Referencias y recursos
+## 8. Referencias y recursos
 
 **National Ecological Observatory Network (NEON).**
 
