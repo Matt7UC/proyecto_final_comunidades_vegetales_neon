@@ -49,16 +49,6 @@ h1.title {
   font-weight: 700;
 }
 
-/* BOTONES DE REDES SOCIALES */
-.about-links .about-link {
-  background-color: white;
-  color: var(--principal) !important;
-  border: 1px solid var(--acento);
-  border-radius: 25px;
-  padding: 8px 16px;
-  transition: all 0.2s ease;
-}
-
 /* EFECTO AL PASAR EL CURSOR */
 .about-links .about-link:hover {
   background-color: var(--principal);

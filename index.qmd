@@ -5,170 +5,908 @@ author: "Rojas M. / Matt7UC / mrojau@uc.cl"
 format:
   html:
     toc: true
+    toc-title: "Contenido"
     theme: cosmo
     code-fold: true
     embed-resources: true
 execute:
   warning: false
   message: false
+editor: 
+  markdown: 
+    wrap: 72
 ---
 
-## 1. Introducción
+::: callout-note
+## Origen y uso de los datos
 
-La composición florística y riqueza de especies son atributos fundamentales para caracterizar la diversidad de las comunidades vegetales y comprender su variación espacial.
+Los datos utilizados en este proyecto provienen del **National Ecological Observatory Network (NEON)**, una infraestructura de monitoreo ecológico de Estados Unidos que proporciona información de acceso abierto para investigación científica y educación.
 
-Este proyecto utiliza registros de vegetación del National Ecological Observatory Network (NEON), provenientes de diferentes sitios de monitoreo de Estados Unidos.
+La base de datos utilizada contiene registros reales de especies vegetales, cobertura y ubicación geográfica, correspondientes al producto **Plant presence and percent cover (DP1.10058.001)**.
 
-El objetivo de esta exploración es caracterizar la riqueza observada de especies vegetales y representar su variación entre sitios y su distribución geográfica.
+**Fuente original:** [National Ecological Observatory Network (NEON)](https://www.neonscience.org/)
 
-**Pregunta exploratoria:** ¿Cómo varía la riqueza de especies vegetales entre los sitios de monitoreo NEON?
+**Producto de datos:** [Plant presence and percent cover (DP1.10058.001)](https://data.neonscience.org/data-products/DP1.10058.001)
 
-## 2. Importación y caracterización de datos
+**Uso de los datos:** Este repositorio utiliza información ecológica real con fines académicos, para desarrollar análisis exploratorios y visualizaciones reproducibles en RStudio.
 
-Se utiliza una base de datos de cobertura vegetal de NEON, con información taxonómica, espacial y temporal.
+Los resultados corresponden a un ejercicio metodológico y no representan datos recopilados durante mi tesis de magíster.
+:::
+
+------------------------------------------------------------------------
 
 ```{r}
 #| label: importar-datos
+#| include: false
 
+# Cargar librerias
 library(readr)
 library(dplyr)
 library(ggplot2)
 
-# Importar base de datos NEON
-
+# Importar datos de NEON
 datos_plant_cover <- read_csv(
   "data/plant_cover.csv",
   show_col_types = FALSE
 )
-
-# Conocer dimensiones
-dim(datos_plant_cover)
-
-# Revisar variables
-glimpse(datos_plant_cover)
 ```
 
-### 2.1. Variables originales
+## Introducción
 
-La base de datos utilizada en este estudio contiene siete variables que permiten caracterizar los registros de vegetación, incluyendo información taxonómica, espacial, temporal y de cobertura vegetal.
+Las comunidades vegetales constituyen un componente fundamental de los ecosistemas terrestres, debido a su contribución a la biodiversidad, los procesos ecológicos y el funcionamiento de los ecosistemas. Su composición florística, riqueza de especies y estructura pueden presentar variaciones entre diferentes localidades, como resultado de la heterogeneidad ambiental, las características del territorio y los procesos ecológicos que influyen sobre su distribución.
 
-A continuación, se presentan las variables originales utilizadas para el análisis, junto con su tipo de dato, descripción y ejemplos.
+El estudio de estos atributos permite comprender cómo se organizan las comunidades vegetales y reconocer patrones de diversidad a distintas escalas espaciales. En particular, la riqueza de especies representa una medida básica de biodiversidad, mientras que la composición florística permite identificar qué especies conforman las comunidades.
 
-| Variable | Tipo | Qué representa | Ejemplo |
-|------------------|------------------|------------------|------------------|
-| `species` | Texto | Nombre científico de la especie vegetal registrada | *Galactia elliottii* Nutt. |
-| `lat` | Numérica | Latitud de la parcela | `28.058282` |
-| `lon` | Numérica | Longitud de la parcela | `-81.402874` |
-| `sitename` | Texto | Identificador del sitio, parcela y subparcela | `DSNY_DSNY_017_32.4.1` |
-| `date` | Fecha | Fecha en que se realizó el muestreo | `2019-11-04` |
-| `canopy_cover` | Numérica | Porcentaje de cobertura de esa especie | `5`, `2`, `0.5`, etc. |
-| `uid` | Texto | Identificador único de cada registro | `a3c11564-d4a2...` |
+Por su parte, la cobertura vegetal proporciona información sobre la distribución y representación espacial de las especies dentro de las unidades de muestreo.
 
-: **Tabla 1.** Diccionario preliminar de las variables originales de la base de datos de vegetación NEON.
+En este contexto, el análisis de grandes bases de datos ecológicos constituye una herramienta importante para explorar patrones de biodiversidad y comparar comunidades vegetales. Sin embargo, la interpretación de estos registros requiere considerar las diferencias en las unidades de muestreo, la escala espacial, la temporalidad y la disponibilidad de información, ya que estos factores pueden influir en los resultados obtenidos.
 
-**Fuente:** Elaboración propia a partir de datos del National Ecological Observatory Network (NEON).
+El **National Ecological Observatory Network (NEON)** es una infraestructura de monitoreo ecológico que recopila información ambiental y biológica en diferentes ecosistemas de Estados Unidos. Sus bases de datos permiten desarrollar investigaciones sobre biodiversidad, vegetación y variación espacial y temporal de los ecosistemas, proporcionando información para el desarrollo de análisis reproducibles.
 
-### 2.2. Caracterización general de la base de datos
+El presente proyecto utiliza una base de datos de **`r format(nrow(datos_plant_cover), big.mark = ".", scientific = FALSE)` registros de vegetación de NEON**, que contiene información taxonómica, geográfica, temporal y de cobertura vegetal. A partir de estos registros, se busca caracterizar exploratoriamente la composición florística, riqueza de especies y cobertura vegetal, además de representar su distribución espacial mediante herramientas de análisis y visualización en RStudio.
 
-Se presenta una síntesis del número de registros, variables y nombres de especies identificados.
+Este trabajo se desarrolla en el marco del curso **Visualización y Análisis de Datos Medioambientales de la Pontificia Universidad Católica de Chile** y constituye una aproximación metodológica para el estudio de comunidades vegetales. Las herramientas utilizadas podrán adaptarse posteriormente a mi investigación de tesis del Magíster en Recursos Naturales, orientada a evaluar la variación florística y estructural de comunidades vegetales ribereñas y terrestres adyacentes a lo largo de un gradiente altitudinal.
+
+### Objetivos
+
+**Objetivo general**
+
+Caracterizar de manera exploratoria la composición florística, riqueza de especies y cobertura vegetal, así como su distribución espacial, a partir de registros de vegetación de NEON mediante herramientas de procesamiento y visualización de datos en RStudio.
+
+**Objetivos específicos**
+
+1.  Explorar y caracterizar la base de datos, identificando las     principales variables ecológicas, espaciales y temporales disponibles.
+
+2.  Describir la composición florística mediante la identificación de especies vegetales y sus frecuencias de registro.
+
+3.  Analizar exploratoriamente la variación de la riqueza de especies y cobertura vegetal entre unidades de muestreo.
+
+4. Representar espacialmente la distribución de los registros y las diferencias observadas en la riqueza vegetal.
+
+5. Desarrollar visualizaciones y procedimientos reproducibles que faciliten la interpretación y comunicación de los patrones ecológicos identificados.
+
+### Preguntas de investigación
+
+El proyecto se desarrolla a partir de las siguientes preguntas
+exploratorias:
+
+-   ¿Cuáles son las especies vegetales registradas con mayor frecuencia en la base de datos NEON?
+-   ¿Cómo varía la riqueza de especies entre las distintas unidades de muestreo?
+-   ¿Qué diferencias se observan en los valores de cobertura vegetal entre especies y unidades de muestreo?
+-   ¿Cómo se distribuyen geográficamente los registros de vegetación disponibles?
+-   ¿Se identifican patrones espaciales en la variación de la riqueza de especies entre los sitios de monitoreo?
+
+### Expectativas exploratorias
+
+Se espera identificar variaciones en la composición, riqueza y cobertura vegetal entre los sitios y unidades de muestreo disponibles, considerando que estos registros representan diferentes contextos ecológicos y geográficos. 
+
+Asimismo, se espera reconocer patrones descriptivos de distribución espacial mediante la elaboración de gráficos y mapas.
+
+Estas expectativas no constituyen hipótesis causales ni resultados confirmados. Su evaluación dependerá de los datos efectivamente analizados y de las limitaciones asociadas al diseño y esfuerzo de muestreo.
+
+------------------------------------------------------------------------
+
+## Metodología
+
+El presente estudio corresponde a un análisis exploratorio y descriptivo de comunidades vegetales, basado en información ecológica secundaria procedente del **National Ecological Observatory Network (NEON)**. Se utilizan registros asociados al producto *Plant presence and percent cover (DP1.10058.001)*, obtenidos mediante procedimientos estandarizados de monitoreo de vegetación en diferentes ecosistemas de Estados Unidos.
+
+La información utilizada corresponde al archivo procesado `plant_cover.csv`, que contiene registros de especies vegetales, estimaciones de cobertura, identificadores de las unidades de muestreo, fechas y coordenadas geográficas.
+
+El análisis se desarrolla mediante el lenguaje de programación **R**, utilizando **RStudio** para el procesamiento estadístico y **Quarto** para integrar los procedimientos, resultados y visualizaciones en un documento reproducible.
+
+### Área de estudio
+
+El área de estudio comprende los sitios de monitoreo terrestre del **National Ecological Observatory Network (NEON)** representados en la base de datos utilizada. Estos se distribuyen en distintas regiones geográficas de Estados Unidos y forman parte de una red de observación ecológica diseñada para caracterizar la variabilidad ambiental y biológica a escala continental.
+
+NEON cuenta con 81 sitios de monitoreo, distribuidos en 20 dominios ecoclimáticos, que abarcan Estados Unidos continental, Alaska, Hawái y Puerto Rico. Estos dominios representan diferentes condiciones climáticas, características del paisaje y tipos de ecosistemas, permitiendo estudiar patrones ecológicos en territorios ambientalmente heterogéneos.
+
+Para el presente estudio se consideran exclusivamente los sitios representados en la base de datos de vegetación analizada, correspondientes al producto *Plant presence and percent cover (DP1.10058.001)*. La ubicación de cada sitio se determinó mediante las coordenadas geográficas disponibles y el identificador del sitio NEON, obtenido a partir de la variable `sitename`.
+
+La distribución espacial de estos sitios se representa mediante un mapa de localización, con el propósito de contextualizar geográficamente los registros y proporcionar una referencia espacial para los análisis posteriores de composición florística y riqueza de especies.
 
 ```{r}
-#| label: tabla-resumen
+#| label: preparar-localizacion-neon
+#| include: false
+#| fig-cap: "Localización geográfica de los sitios de monitoreo terrestre NEON incluidos en la base de datos. Los puntos representan coordenadas aproximadas obtenidas mediante medianas espaciales de las unidades de muestreo."
 
-resumen_neon <- data.frame(
-  Registros = nrow(datos_plant_cover),
-  Variables = ncol(datos_plant_cover),
-  Especies = n_distinct(
-    datos_plant_cover$species,
-    na.rm = TRUE
-  )
-)
-
-knitr::kable(
-  resumen_neon,
-  caption = "Características generales de la base NEON"
-)
-```
-
-## 3. Análisis exploratorio de riqueza vegetal
-
-Se calculó la riqueza observada mediante el número de especies diferentes registradas por unidad de muestreo y fecha.
-
-```{r}
-#| label: calcular-riqueza
-
-riqueza_unidades <- datos_plant_cover %>%
+# Obtener registros con información espacial válida
+datos_localizacion <- datos_plant_cover |>
   filter(
     !is.na(species),
     trimws(species) != "",
     !is.na(sitename),
     trimws(sitename) != "",
-    !is.na(date)
-  ) %>%
+    !is.na(date),
+    is.finite(lat),
+    is.finite(lon),
+    between(lat, -90, 90),
+    between(lon, -180, 180)
+  ) |>
   mutate(
     sitio_neon = sub("_.*$", "", sitename)
-  ) %>%
-  group_by(sitio_neon, sitename, date) %>%
+  )
+
+# Coordenadas por unidad de muestreo y fecha
+ubicacion_unidades <- datos_localizacion |>
+  group_by(sitio_neon, sitename, date) |>
   summarise(
-    riqueza = n_distinct(species),
+    lat = median(lat),
+    lon = median(lon),
     .groups = "drop"
   )
 
-# Visualizar primeras unidades
+# Coordenadas representativas por sitio NEON
+sitios_neon_estudio <- ubicacion_unidades |>
+  group_by(sitio_neon) |>
+  summarise(
+    lat = median(lat),
+    lon = median(lon),
+    n_unidades = n_distinct(sitename),
+    n_unidades_fecha = n(),
+    .groups = "drop"
+  ) |>
+  arrange(sitio_neon)
+```
+
+La base analizada comprende **`r nrow(sitios_neon_estudio)` sitios NEON con registros y coordenadas válidas**.
+
+::: panel-tabset
+#### Mapa de localización
+
+```{r}
+#| label: mapa-localizacion-sitios-neon
+#| echo: false
+#| message: false
+
+# Información emergente
+sitios_neon_estudio <- sitios_neon_estudio |>
+  mutate(
+    informacion = paste0(
+      "<b>Sitio NEON:</b> ",
+      htmltools::htmlEscape(sitio_neon),
+      "<br><b>Unidades de muestreo:</b> ",
+      n_unidades,
+      "<br><b>Combinaciones unidad-fecha:</b> ",
+      n_unidades_fecha,
+      "<br><b>Latitud:</b> ",
+      round(lat, 4),
+      "<br><b>Longitud:</b> ",
+      round(lon, 4)
+    )
+  )
+
+# Crear mapa interactivo
+leaflet::leaflet(
+  data = sitios_neon_estudio,
+  height = 520
+) |>
+  leaflet::addTiles(
+    group = "Calles"
+  ) |>
+  leaflet::addProviderTiles(
+    "Esri.WorldImagery",
+    group = "Satélite"
+  ) |>
+  leaflet::addCircleMarkers(
+    lng = ~lon,
+    lat = ~lat,
+    radius = 7,
+    color = "#FFFFFF",
+    weight = 1.5,
+    fillColor = "#28734E",
+    fillOpacity = 0.9,
+    label = ~paste0("Sitio NEON: ", sitio_neon),
+    popup = ~informacion
+  ) |>
+  leaflet::addLayersControl(
+    baseGroups = c("Calles", "Satélite"),
+    options = leaflet::layersControlOptions(
+      collapsed = TRUE
+    )
+  ) |>
+  leaflet::addScaleBar(
+    position = "bottomleft"
+  ) |>
+  leaflet::fitBounds(
+    lng1 = min(sitios_neon_estudio$lon),
+    lat1 = min(sitios_neon_estudio$lat),
+    lng2 = max(sitios_neon_estudio$lon),
+    lat2 = max(sitios_neon_estudio$lat)
+  )
+```
+
+#### Tabla de localización
+
+```{r}
+#| label: tabla-localizacion-sitios-neon
+#| echo: false
+
+tabla_localizacion <- sitios_neon_estudio |>
+  transmute(
+    Sitio = sitio_neon,
+    Unidades = n_unidades,
+    Latitud = round(lat, 4),
+    Longitud = round(lon, 4)
+  )
+
 knitr::kable(
-  head(riqueza_unidades, 10),
-  caption = "Riqueza observada por unidad de muestreo"
+  tabla_localizacion,
+  caption = "Ubicación geográfica de los sitios NEON analizados"
+)
+```
+:::
+
+**Fuente:** Elaboración propia a partir de registros NEON.
+
+### Variables y unidades de análisis
+
+Se consideran siete variables originales que permiten caracterizar los registros vegetales desde una perspectiva taxonómica, espacial y temporal.
+
+| Variable | Tipo | Descripción | Ejemplo |
+|------------------|------------------|------------------|------------------|
+| `species` | Texto | Nombre científico de la especie vegetal registrada. | *Galactia elliottii* Nutt. |
+| `lat` | Numérica | Latitud geográfica de la parcela. | `28.058282` |
+| `lon` | Numérica | Longitud geográfica de la parcela. | `-81.402874` |
+| `sitename` | Texto | Identificador del sitio, parcela y subparcela. | `DSNY_DSNY_017_32.4.1` |
+| `date` | Fecha | Fecha en que se realizó el muestreo. | `2019-11-04` |
+| `canopy_cover` | Numérica | Porcentaje de cobertura de la especie registrada. | `5`, `2`, `0.5` |
+| `uid` | Texto | Identificador único de cada registro. | `a3c11564-d4a2...` |
+
+: **Tabla 1.** Diccionario preliminar de las variables originales de la
+base de datos de vegetación NEON.
+
+Para los análisis de riqueza se considera preliminarmente como unidad de observación la combinación de subparcela (`sitename`) y fecha de
+evaluación (`date`).
+
+Asimismo, se identifica el sitio NEON al que pertenece cada unidad para desarrollar comparaciones exploratorias a una escala espacial más amplia.
+
+### Preparación y control de calidad de los datos
+
+Previo al desarrollo de los análisis exploratorios, se realizó una revisión de la estructura, integridad y consistencia de la base de datos de vegetación de NEON. Este procedimiento tuvo como propósito identificar posibles inconsistencias que pudieran afectar la caracterización de la composición florística, riqueza de especies y cobertura vegetal.
+
+El control de calidad consideró tres etapas: (i) identificación y cuantificación de valores faltantes (`NA`), (ii) verificación de los tipos de datos de las variables y (iii) validación de rangos y valores esperados mediante reglas previamente establecidas.
+
+Para ello, se utilizaron funciones de R y un diccionario preliminar de validación, permitiendo automatizar la revisión y documentar los resultados obtenidos. Los registros originales se conservaron sin modificaciones durante esta etapa.
+
+#### Revisión de valores faltantes y estructura
+
+Se identificaron los valores faltantes de cada variable y se calculó su proporción respecto del total de registros. Además, se compararon los tipos de datos observados con los tipos esperados según el diccionario original.
+
+```{r}
+#| label: control-calidad-estructura
+
+# Tipos de datos esperados
+tipos_esperados <- c(
+  species = "character",
+  lat = "numeric",
+  lon = "numeric",
+  sitename = "character",
+  date = "Date",
+  canopy_cover = "numeric",
+  uid = "character"
+)
+
+# Crear tabla de control de calidad
+control_estructura <- tibble::tibble(
+  variable = names(datos_plant_cover),
+
+  tipo_esperado = unname(
+    tipos_esperados[names(datos_plant_cover)]
+  ),
+
+  tipo_observado = vapply(
+    datos_plant_cover,
+    function(x) class(x)[1],
+    character(1)
+  ) |> unname(),
+
+  n_faltantes = vapply(
+    datos_plant_cover,
+    function(x) sum(is.na(x)),
+    numeric(1)
+  ) |> unname()
+) |>
+  mutate(
+    porcentaje_na = round(
+      n_faltantes / nrow(datos_plant_cover) * 100, 2
+    ),
+
+    tipo_correcto = if_else(
+      !is.na(tipo_esperado) &
+        tipo_esperado == tipo_observado,
+      "OK",
+      "REVISAR"
+    )
+  )
+
+# Presentar resultados
+knitr::kable(
+  control_estructura,
+  caption = "Revisión estructural y valores faltantes de la base NEON"
 )
 ```
 
-## 4. Variación de la riqueza entre sitios NEON
+#### Diccionario de validación
 
-La siguiente figura representa la distribución de la riqueza observada entre unidades de muestreo de diez sitios de monitoreo NEON.
+Se establecieron reglas de validación para tres variables relevantes del análisis: identificación taxonómica, latitud y cobertura vegetal. Estas reglas permiten evaluar la presencia de información faltante y la
+consistencia de los valores registrados.
 
 ```{r}
-#| label: fig-riqueza
-#| fig-cap: "Variación de la riqueza observada entre sitios NEON."
-#| fig-width: 10
-#| fig-height: 6
+#| label: diccionario-validacion
 
-# Seleccionar sitios con mayor numero de evaluaciones
-sitios_top <- riqueza_unidades %>%
-  count(sitio_neon, name = "n_evaluaciones") %>%
-  slice_max(
-    n_evaluaciones,
-    n = 10,
-    with_ties = FALSE
-  ) %>%
-  pull(sitio_neon)
+diccionario_validacion <- tibble::tribble(
+  ~variable,      ~tipo,       ~valores_esperados,
+  "species",      "Texto",     "Nombre no vacio; sin NA",
+  "lat",          "Numerica",  "Entre -90 y 90 grados; sin NA",
+  "canopy_cover", "Numerica",  "Entre 0 y 100%; sin NA"
+)
 
-# Generar grafico
-grafico_riqueza <- riqueza_unidades %>%
-  filter(sitio_neon %in% sitios_top) %>%
-  ggplot(aes(
-    x = sitio_neon,
-    y = riqueza
-  )) +
-  geom_boxplot(fill = "#79A98C") +
-  labs(
-    title = "Variacion de la riqueza vegetal entre sitios NEON",
-    x = "Sitio de monitoreo",
-    y = "Riqueza observada de especies"
-  ) +
-  theme_minimal(base_size = 12)
-
-print(grafico_riqueza)
+knitr::kable(
+  diccionario_validacion,
+  caption = "Mini diccionario de validación de variables ecológicas"
+)
 ```
 
-## 5. Discusión preliminar
+Se desarrolló una función para verificar el cumplimiento de las reglas establecidas en el diccionario de validación, permitiendo contabilizar los valores faltantes, los registros que incumplen los criterios de contenido y la proporción de observaciones válidas.
 
-La visualización permite explorar la variabilidad de la riqueza observada entre diferentes sitios de monitoreo NEON, identificando posibles diferencias en la distribución y dispersión de los valores registrados.
+```{r}
+#| label: funcion-validacion
 
-Sin embargo, estas diferencias deben interpretarse considerando las características de las unidades de muestreo, la variación temporal y las posibles diferencias en el esfuerzo de muestreo.
+validar_neon <- function(datos) {
 
-Por lo tanto, el análisis constituye una aproximación descriptiva que permite identificar patrones preliminares, sin establecer relaciones causales entre la ubicación geográfica y la diversidad vegetal.
+  # Verificar que existan las variables
+  variables <- c("species", "lat", "canopy_cover")
 
-## 6. Proyección de la investigación
+  if (!all(variables %in% names(datos))) {
+    stop("Faltan variables necesarias para validar.")
+  }
 
-Los procedimientos desarrollados mediante Quarto permitirán organizar de manera reproducible los análisis y visualizaciones de comunidades vegetales.
+  # Comprobar tipos de datos
+  if (!is.character(datos$species) ||
+      !is.numeric(datos$lat) ||
+      !is.numeric(datos$canopy_cover)) {
+    stop("Existen variables con tipos incorrectos.")
+  }
 
-Estas herramientas podrán adaptarse posteriormente a mi tesis de magíster, enfocada en la variación florística y estructural de comunidades vegetales ribereñas y terrestres adyacentes a lo largo de un gradiente altitudinal.
+  # Numero de registros
+  total <- nrow(datos)
+
+  # Construir tabla de validacion
+  resultado <- tibble::tibble(
+    variable = variables,
+
+    faltantes = c(
+      sum(is.na(datos$species)),
+      sum(is.na(datos$lat)),
+      sum(is.na(datos$canopy_cover))
+    ),
+
+    fuera_regla = c(
+      # Nombres de especies vacios
+      sum(
+        !is.na(datos$species) &
+        trimws(datos$species) == ""
+      ),
+
+      # Latitudes fuera del rango
+      sum(
+        !is.na(datos$lat) &
+        (!is.finite(datos$lat) |
+         datos$lat < -90 |
+         datos$lat > 90)
+      ),
+
+      # Coberturas fuera del rango
+      sum(
+        !is.na(datos$canopy_cover) &
+        (!is.finite(datos$canopy_cover) |
+         datos$canopy_cover < 0 |
+         datos$canopy_cover > 100)
+      )
+    )
+  ) |>
+    mutate(
+      total_inconsistencias = faltantes + fuera_regla,
+
+      n_validos = total - total_inconsistencias,
+
+      porcentaje_validos = round(
+        n_validos / total * 100, 2
+      ),
+
+      estado = if_else(
+        total_inconsistencias == 0,
+        "OK",
+        "REVISAR"
+      )
+    )
+
+  return(resultado)
+}
+
+# Aplicar funcion a la base de datos
+resultados_validacion <- validar_neon(datos_plant_cover)
+
+# Mostrar resultados
+knitr::kable(
+  resultados_validacion,
+  caption = "Resultados de validación de variables NEON"
+)
+```
+
+## Resultados
+
+### Caracterización general de los registros
+
+La base de datos utilizada presenta información taxonómica, espacial y temporal de comunidades vegetales monitoreadas por NEON.
+
+Se identificaron **`r format(nrow(datos_plant_cover), big.mark = ".")` registros**, distribuidos en **`r ncol(datos_plant_cover)` variables**, que incluyen información sobre las especies vegetales, cobertura, coordenadas geográficas y fecha de muestreo. 
+
+La base contiene **`r format(dplyr::n_distinct(datos_plant_cover$species, na.rm = TRUE), big.mark = ".")` identificaciones taxonómicas distintas** y registros correspondientes a **`r dplyr::n_distinct(sub("_.*$", "", datos_plant_cover$sitename), na.rm = TRUE)` sitios NEON**.
+
+```{r}
+#| label: res-caracterizacion
+
+resumen_general <- tibble::tibble(
+  Indicador = c(
+    "Número de registros",
+    "Número de variables",
+    "Identificaciones taxonómicas distintas",
+    "Sitios NEON"
+  ),
+  Valor = c(
+    nrow(datos_plant_cover),
+    ncol(datos_plant_cover),
+    n_distinct(datos_plant_cover$species, na.rm = TRUE),
+    n_distinct(
+      sub("_.*$", "", datos_plant_cover$sitename),
+      na.rm = TRUE
+    )
+  )
+)
+
+knitr::kable(
+  resumen_general,
+  caption = "Resumen general de los registros de vegetación NEON"
+)
+```
+
+### Composición florística y especies más frecuentes
+
+Se examinó la composición florística a partir de los nombres taxonómicos registrados, identificando aquellos con mayor frecuencia de aparición en la base de datos.
+
+La frecuencia representa el número de registros asociados a cada especie y no debe interpretarse como abundancia de individuos.
+
+::: panel-tabset
+#### Tabla de especies
+
+```{r}
+#| label: tabla-especies-top10
+#| echo: false
+
+top_especies <- datos_plant_cover |>
+  filter(
+    !is.na(species),
+    trimws(species) != ""
+  ) |>
+  count(species, name = "registros", sort = TRUE) |>
+  slice_head(n = 10)
+
+knitr::kable(
+  top_especies,
+  col.names = c("Especie", "Registros"),
+  caption = "Diez especies con mayor frecuencia de registros"
+)
+```
+
+#### Gráfico de frecuencias
+
+```{r}
+#| label: grafico-especies-top10
+#| echo: false
+#| fig-width: 9
+#| fig-height: 5
+#| fig-cap: "Especies vegetales con mayor frecuencia de registros en la base NEON."
+
+ggplot(
+  top_especies,
+  aes(
+    x = reorder(species, registros),
+    y = registros
+  )
+) +
+  geom_col(fill = "#35664B") +
+  coord_flip() +
+  labs(
+    x = "Especie",
+    y = "Número de registros"
+  ) +
+  theme_minimal()
+```
+:::
+
+### Riqueza de especies por unidad de muestreo
+
+La riqueza observada se calculó como el número de identificaciones taxonómicas distintas por unidad de muestreo y fecha. Para ello, se utilizaron las variables `sitename`, `date` y `species`.
+
+```{r}
+#| label: res-riqueza-unidades
+
+riqueza_unidades <- datos_plant_cover |>
+  filter(
+    !is.na(sitename),
+    sitename != "",
+    !is.na(date),
+    !is.na(species),
+    trimws(species) != ""
+  ) |>
+  group_by(sitename, date) |>
+  summarise(
+    riqueza = n_distinct(species),
+    .groups = "drop"
+  ) |>
+  mutate(
+    sitio_neon = sub("_.*$", "", sitename)
+  )
+
+resumen_riqueza <- riqueza_unidades |>
+  summarise(
+    Unidades_evaluadas = n(),
+    Riqueza_minima = min(riqueza),
+    Riqueza_mediana = median(riqueza),
+    Riqueza_maxima = max(riqueza)
+  )
+
+knitr::kable(
+  resumen_riqueza,
+  caption = "Estadísticas descriptivas de la riqueza observada"
+)
+```
+
+### Variación de la riqueza entre sitios
+
+Se representaron las distribuciones de riqueza mediante diagramas de cajas para identificar la variabilidad observada entre los sitios de monitoreo.
+
+::: panel-tabset
+#### Gráfico de riqueza por sitio
+
+```{r}
+#| label: grafico-riqueza-sitios
+#| echo: false
+#| fig-width: 10
+#| fig-height: 8
+#| fig-cap: "Distribución de la riqueza de especies por sitio NEON."
+
+ggplot(
+  riqueza_unidades,
+  aes(
+    x = reorder(sitio_neon, riqueza, FUN = median),
+    y = riqueza
+  )
+) +
+  geom_boxplot(fill = "#7BA58D", outlier.alpha = 0.35) +
+  coord_flip() +
+  labs(
+    x = "Sitio NEON",
+    y = "Riqueza observada"
+  ) +
+  theme_minimal()
+```
+
+#### Tabla resumen por sitio
+
+```{r}
+#| label: tabla-riqueza-sitios
+#| echo: false
+
+riqueza_por_sitio <- riqueza_unidades |>
+  group_by(sitio_neon) |>
+  summarise(
+    n_unidades = n(),
+    riqueza_mediana = median(riqueza),
+    riqueza_minima = min(riqueza),
+    riqueza_maxima = max(riqueza),
+    .groups = "drop"
+  ) |>
+  arrange(desc(riqueza_mediana))
+
+knitr::kable(
+  riqueza_por_sitio,
+  col.names = c(
+    "Sitio NEON",
+    "Unidades evaluadas",
+    "Riqueza mediana",
+    "Riqueza mínima",
+    "Riqueza máxima"
+  ),
+  caption = "Resumen de riqueza observada por sitio NEON"
+)
+```
+:::
+
+### Distribución espacial de la riqueza
+
+La distribución espacial de la riqueza se examinó utilizando las coordenadas geográficas de los registros. Para cada sitio NEON se obtuvo una posición representativa mediante la mediana de las coordenadas de sus observaciones válidas.
+
+```{r}
+#| label: cargar-mapa-riqueza-interactivo
+#| include: false
+
+# Ejecutar el script que contiene el mapa interactivo
+source(
+  "script/04_mapa_riqueza.R",
+  local = TRUE
+)
+```
+
+```{r}
+#| label: fig-mapa-interactivo-website
+#| echo: false
+#| fig-cap: "Distribución espacial de la riqueza mediana de especies vegetales en los sitios de monitoreo NEON. Los colores representan la riqueza mediana y el tamaño de los círculos refleja el número de unidades-fecha evaluadas"
+
+# Mostrar únicamente el mapa interactivo
+mapa_riqueza_interactivo
+```
+
+La representación espacial permite reconocer la ubicación aproximada de los sitios y describir diferencias en la riqueza registrada. Estas diferencias deben interpretarse considerando que el número de unidades y fechas de muestreo puede variar entre sitios.
+
+
+### Variación de la cobertura vegetal por especie
+
+Se analizaron los valores de cobertura vegetal correspondientes a las diez especies con mayor frecuencia de registros en la base de datos NEON.
+
+Para cada especie se calcularon estadísticas descriptivas, incluyendo media, mediana, cuartiles y rango intercuartílico (RIC). Asimismo, se examinó la dispersión de los registros mediante diagramas de cajas.
+
+Los resultados permiten identificar diferencias en la tendencia central y variabilidad de la cobertura vegetal entre las especies seleccionadas.
+
+::: {.panel-tabset}
+
+#### Gráfico de cobertura
+
+```{r}
+#| label: fig-cobertura-especies-neon
+#| echo: false
+#| out-width: 100%
+#| fig-cap: "Distribución de la cobertura vegetal registrada en las diez especies más frecuentes de NEON."
+
+knitr::include_graphics(
+  "figuras/08_cobertura_por_especie.png"
+)
+```
+
+#### Tabla de estadísticas descriptivas
+
+```{r}
+#| label: tabla-estadisticos-cobertura-neon
+#| echo: false
+#| message: false
+
+# Importar resultados del script 08
+tabla_cobertura <- readr::read_csv(
+  "resultados/08_resumen_cobertura_especies.csv",
+  show_col_types = FALSE
+)
+
+# Seleccionar estadisticos principales
+tabla_cobertura_web <- tabla_cobertura |>
+  dplyr::select(
+    species,
+    n_registros,
+    n_validos,
+    media,
+    mediana,
+    Q1,
+    Q3,
+    RIC
+  ) |>
+  dplyr::mutate(
+    dplyr::across(
+      c(media, mediana, Q1, Q3, RIC),
+      ~round(.x, 2)
+    )
+  )
+
+knitr::kable(
+  tabla_cobertura_web,
+  col.names = c(
+    "Especie",
+    "Registros",
+    "Válidos",
+    "Media (%)",
+    "Mediana (%)",
+    "Q1",
+    "Q3",
+    "RIC"
+  ),
+  caption = "Estadísticas descriptivas de cobertura vegetal por especie"
+)
+```
+
+#### Control de calidad
+
+```{r}
+#| label: tabla-validacion-cobertura-neon
+#| echo: false
+#| message: false
+
+# Importar resultados de validacion
+tabla_validacion <- readr::read_csv(
+  "resultados/08_validacion_cobertura.csv",
+  show_col_types = FALSE
+)
+
+knitr::kable(
+  tabla_validacion,
+  col.names = c(
+    "Especie",
+    "Registros totales",
+    "Registros válidos",
+    "Valores faltantes",
+    "Fuera de rango"
+  ),
+  caption = "Control de calidad de los registros de cobertura vegetal"
+)
+```
+
+:::
+
+Los valores atípicos representados en los diagramas de cajas corresponden a registros que se encuentran fuera de los límites convencionales de 1,5 veces el rango intercuartílico.
+
+Estos registros no necesariamente representan errores, por lo que se mantuvieron en el análisis cuando cumplían los criterios de validación establecidos para la variable de cobertura.
+
+**Fuente:** Elaboración propia a partir de datos NEON.
+
+
+### Patrones espaciales de la riqueza vegetal
+
+Con el propósito de explorar posibles patrones espaciales en la distribución de la riqueza vegetal, se examinó la asociación entre la latitud geográfica y la riqueza mediana de especies registrada en los sitios de monitoreo NEON.
+
+Para cada sitio se utilizó la riqueza mediana calculada a partir de las distintas combinaciones de unidades de muestreo y fechas. Posteriormente, se aplicó una correlación de Spearman y un ajuste lineal exploratorio para caracterizar la asociación entre ambas variables.
+
+```{r}
+#| label: importar-resultados-script09
+#| include: false
+
+# Importar tabla de riqueza por sitio
+tabla_espacial_09 <- readr::read_csv(
+  "resultados/09_riqueza_latitud_sitios.csv",
+  show_col_types = FALSE
+)
+
+# Importar resumen de asociacion
+asociacion_espacial_09 <- readr::read_csv(
+  "resultados/09_resumen_asociacion_latitud.csv",
+  show_col_types = FALSE
+)
+```
+
+::: {.panel-tabset}
+
+#### Gráfico de dispersión
+
+```{r}
+#| label: fig-patrones-espaciales-neon
+#| echo: false
+#| out-width: 100%
+#| fig-cap: "Relación exploratoria entre latitud geográfica y riqueza mediana de especies en los sitios NEON."
+
+knitr::include_graphics(
+  "figuras/09_patrones_latitud_riqueza.png"
+)
+```
+
+#### Riqueza por sitio NEON
+
+```{r}
+#| label: tabla-patrones-espaciales-neon
+#| echo: false
+
+tabla_espacial_web <- tabla_espacial_09 |>
+  dplyr::select(
+    sitio_neon,
+    n_unidades_fecha,
+    riqueza_mediana,
+    riqueza_minima,
+    riqueza_maxima,
+    latitud,
+    longitud
+  ) |>
+  dplyr::mutate(
+    dplyr::across(
+      c(
+        riqueza_mediana,
+        latitud,
+        longitud
+      ),
+      ~round(.x, 2)
+    )
+  )
+
+knitr::kable(
+  tabla_espacial_web,
+  col.names = c(
+    "Sitio NEON",
+    "Unidades-fecha",
+    "Riqueza mediana",
+    "Riqueza mínima",
+    "Riqueza máxima",
+    "Latitud",
+    "Longitud"
+  ),
+  caption = "Riqueza de especies y ubicación geográfica por sitio NEON"
+)
+```
+
+#### Análisis de asociación
+
+```{r}
+#| label: tabla-asociacion-latitud-neon
+#| echo: false
+
+resumen_asociacion_web <- asociacion_espacial_09 |>
+  dplyr::mutate(
+    dplyr::across(
+      c(
+        rho_spearman,
+        pendiente_lineal,
+        R2_lineal
+      ),
+      ~round(.x, 3)
+    )
+  )
+
+knitr::kable(
+  resumen_asociacion_web,
+  col.names = c(
+    "Número de sitios",
+    "Spearman (rho)",
+    "Pendiente lineal",
+    "R² lineal"
+  ),
+  caption = "Resultados exploratorios de la asociación entre latitud y riqueza mediana"
+)
+```
+
+:::
+
+##### Interpretación de los resultados espaciales
+
+El análisis permitió explorar la relación entre la ubicación latitudinal de los sitios NEON y la riqueza mediana de especies.
+
+El coeficiente de correlación de Spearman obtenido fue de **`r round(asociacion_espacial_09$rho_spearman[1], 2)`**, lo que permite describir la dirección y magnitud de la asociación monotónica observada.
+
+El gráfico de dispersión muestra la variabilidad de la riqueza entre sitios y una línea de tendencia lineal exploratoria.
+
+Estos resultados deben interpretarse considerando que los sitios presentan diferentes condiciones ambientales y cantidades de unidades-fecha evaluadas. Por lo tanto, el análisis no permite atribuir causalmente las diferencias de riqueza a la latitud.
+
+**Fuente:** Elaboración propia a partir de datos NEON.
+
+## Discusión
+
+Los resultados permitieron identificar diferencias en la composición florística, riqueza de especies y cobertura vegetal entre los registros de vegetación de NEON. La variación de la riqueza entre unidades de muestreo y sitios evidencia que las comunidades vegetales no presentan una distribución homogénea, lo que podría estar relacionado con las diferentes condiciones ambientales de los ecosistemas estudiados.
+
+En cuanto a la cobertura vegetal, se observaron diferencias entre las especies más frecuentes. Algunas presentaron mayores porcentajes de cobertura y una mayor dispersión de sus valores, mientras que otras concentraron sus registros en coberturas bajas. Esto demuestra que una especie registrada con mayor frecuencia no necesariamente presenta una mayor cobertura vegetal.
+
+Por otra parte, el análisis espacial mostró una **correlación negativa muy débil entre latitud y riqueza mediana (ρ = −0,08)**, lo que indica que no se identificó una tendencia latitudinal clara entre los sitios analizados. Sin embargo, esto no descarta la influencia de otras condiciones ambientales sobre la distribución de la riqueza vegetal.
+
+Finalmente, es importante considerar que las diferencias observadas pueden estar influenciadas por el esfuerzo de muestreo, las fechas de evaluación y las características de cada sitio. A pesar de estas limitaciones, el proyecto permitió explorar patrones ecológicos y desarrollar herramientas reproducibles para el análisis y visualización de comunidades vegetales mediante RStudio y Quarto.
