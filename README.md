@@ -88,6 +88,7 @@ A continuación, se presentan las principales variables consideradas para el an�
 | `uid`          | Texto    | Identificador único de cada registro               | `a3c11564-d4a2...`         |
 
 ---
+
 ## 5. Organización completa del repositorio
 
 La siguiente estructura presenta los archivos
@@ -196,13 +197,23 @@ proyecto_final_comunidades_vegetales_neon/
 └── styles.css
 ```
 ---
+
 ## 6. Resultados del Proyecto
 https://matt7uc.github.io/proyecto_final_comunidades_vegetales_neon/
 
 ---
-## 7. Fuente de datos
 
-### 7.1. Procedencia
+## 7. Uso de inteligencia artificial (IA)
+
+Durante el desarrollo del proyecto se utilizó **ChatGPT (GPT-6, OpenAI, 2026)** como herramienta de apoyo para la programación en R, revisión de código y resolución de errores.
+
+Los análisis, resultados e interpretaciones fueron revisados durante el desarrollo del proyecto.
+
+---
+
+## 8. Fuente de datos
+
+### 8.1. Procedencia
 
 Los datos utilizados en este proyecto fueron obtenidos del **National Ecological Observatory Network (NEON)**.
 
@@ -218,7 +229,7 @@ La información se encuentra disponible públicamente y puede utilizarse para in
 
 ---
 
-## 8. Referencias y recursos
+## 9. Referencias y recursos
 
 **National Ecological Observatory Network (NEON).**
 
