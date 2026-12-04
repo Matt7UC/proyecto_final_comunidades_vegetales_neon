@@ -1,0 +1,11 @@
+species,n_validos,media,mediana,Q1,Q3,RIC,minimo,maximo,n_registros
+Poa pratensis L.,2988,25.089524765729585,22,8,40,32,0.5,100,2991
+Bromus inermis Leyss.,2193,15.654810761513907,10,3,25,22,0.5,98,2195
+Schizachyrium scoparium (Michx.) Nash,2384,13.290687919463087,6,2,19,17,0.5,95,2387
+Bouteloua gracilis (Willd. ex Kunth) Lag. ex Griffiths,4177,8.831577687335407,4,2,11,9,0.5,85,4181
+Parthenocissus quinquefolia (L.) Planch.,4593,3.4721445678205964,2,0.5,4,3.5,0.5,85,4600
+Toxicodendron radicans (L.) Kuntze,2983,5.000670465973852,2,0.5,5,4.5,0.5,98,2986
+Maianthemum canadense Desf.,3076,2.5985208062418725,1,0.5,3,2.5,0.5,90,3091
+Acer rubrum L.,5490,2.4000910746812387,0.5,0.5,2,1.5,0.5,95,5512
+Bromus tectorum L.,2118,3.1706798866855523,0.5,0.5,2,1.5,0.5,95,2126
+Sphaeralcea coccinea (Nutt.) Rydb.,2111,0.9410232117479868,0.5,0.5,1,0.5,0.5,14,2116
